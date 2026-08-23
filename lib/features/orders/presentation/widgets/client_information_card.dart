@@ -147,16 +147,23 @@ class ClientInformationCard extends StatelessWidget {
             child: Column(
               children: [
                 _InfoRow(
+                  icon: Icons.badge_outlined,
+                  label: 'ID Client',
+                  value: client.id.isNotEmpty ? client.id : client.code,
+                  color: AppColors.primary,
+                ),
+                Divider(height: 1, color: AppColors.border.withAlpha(40)),
+                _InfoRow(
                   icon: Icons.phone_outlined,
                   label: 'Téléphone',
-                  value: client.phone,
+                  value: client.phone.isNotEmpty ? client.phone : 'Non renseigné',
                   color: AppColors.success,
                 ),
                 Divider(height: 1, color: AppColors.border.withAlpha(40)),
                 _InfoRow(
                   icon: Icons.location_on_outlined,
                   label: 'Adresse',
-                  value: client.address,
+                  value: client.address.isNotEmpty ? client.address : '${client.wilaya}, ${client.region}',
                   color: AppColors.warning,
                 ),
                 Divider(height: 1, color: AppColors.border.withAlpha(40)),

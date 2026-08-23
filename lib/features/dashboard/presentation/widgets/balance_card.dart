@@ -118,8 +118,8 @@ class BalanceCard extends ConsumerWidget {
                     Row(
                       children: [
                         _BalanceChip(
-                          label: 'Crédit autorisé',
-                          value: state.creditLimit.formattedDA,
+                          label: 'Commandes ce mois',
+                          value: '${state.monthlyOrdersCount} Commandes',
                         ),
                       ],
                     ),

@@ -13,15 +13,14 @@ class SuccessHeader extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: 32),
-        // Animated check circle
+        const SizedBox(height: 20),
+        // Animated check circle (Clean, scaled size)
         SizedBox(
-          width: 120,
-          height: 120,
+          width: 90,
+          height: 90,
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // Floating particles
               ...List.generate(6, (index) {
                 final angle = (index * 60) * (3.14159 / 180);
                 final delay = index * 80;
@@ -30,25 +29,24 @@ class SuccessHeader extends StatelessWidget {
                   delay: Duration(milliseconds: delay),
                 );
               }),
-              // Main circle
               Container(
-                width: 100,
-                height: 100,
+                width: 72,
+                height: 72,
                 decoration: BoxDecoration(
                   color: AppColors.success,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.success.withAlpha(50),
-                      blurRadius: 30,
-                      offset: const Offset(0, 8),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
                 child: const Icon(
                   Icons.check_rounded,
                   color: Colors.white,
-                  size: 48,
+                  size: 36,
                 ),
               ),
             ],
@@ -56,39 +54,39 @@ class SuccessHeader extends StatelessWidget {
         )
             .animate()
             .scale(
-              begin: const Offset(0.5, 0.5),
+              begin: const Offset(0.6, 0.6),
               end: const Offset(1, 1),
               duration: 500.ms,
               curve: Curves.elasticOut,
             )
             .fadeIn(duration: 300.ms),
-        const SizedBox(height: 32),
-        // Title
-        Text(
+        const SizedBox(height: 16),
+        // Title (Comfortable, readable size)
+        const Text(
           'Commande ajoutée avec succès !',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 28,
+            fontSize: 19,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
-            letterSpacing: -0.5,
-            height: 1.2,
+            letterSpacing: -0.2,
+            height: 1.25,
           ),
         )
             .animate()
             .fadeIn(delay: 300.ms, duration: 400.ms)
             .slideY(begin: 0.1, end: 0, delay: 300.ms, duration: 400.ms),
-        const SizedBox(height: 12),
-        // Subtitle
-        SizedBox(
-          width: 320,
+        const SizedBox(height: 8),
+        // Subtitle (Proportional font size)
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 32),
           child: Text(
             'Votre commande a été enregistrée et sera traitée par l\'administration.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 13,
               color: AppColors.textSecondary,
-              height: 1.5,
+              height: 1.35,
             ),
           ),
         )
@@ -116,8 +114,8 @@ class AnimatedParticle extends StatelessWidget {
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeOut,
       child: Container(
-        width: 8,
-        height: 8,
+        width: 6,
+        height: 6,
         decoration: BoxDecoration(
           color: angle > 3.14 ? AppColors.success.withAlpha(150) : AppColors.primary.withAlpha(150),
           shape: BoxShape.circle,
@@ -131,8 +129,8 @@ class AnimatedParticle extends StatelessWidget {
         .move(
           begin: Offset.zero,
           end: Offset(
-            cos(angle) * 50,
-            sin(angle) * 50,
+            cos(angle) * 40,
+            sin(angle) * 40,
           ),
           delay: delay,
           duration: 800.ms,

@@ -25,12 +25,32 @@ class UserProfile {
     this.isOnline = true,
   });
 
+  factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final rawRole = json['role']?.toString() ?? 'delegate';
+    final formattedRole = rawRole == 'delegate' ? 'Délégué Commercial' : rawRole;
+
+    return UserProfile(
+      id: json['id']?.toString() ?? '1',
+      name: json['name']?.toString() ?? 'Délégué Commercial',
+      email: json['email']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? '',
+      role: formattedRole,
+      employeeId: json['delegateCode']?.toString() ?? json['employee_id']?.toString() ?? 'DEL-2026-000001',
+      region: json['region']?.toString() ?? 'Algiers',
+      wilaya: json['wilaya']?.toString() ?? '16 - Alger',
+      employeeSince: DateTime.now().subtract(const Duration(days: 90)),
+      avatarUrl: json['avatarUrl']?.toString(),
+      isOnline: json['status'] == 'online' || json['is_active'] == true,
+    );
+  }
+
   String get initials {
-    final words = name.split(' ');
-    if (words.length >= 2) {
+    final trimmed = name.trim();
+    final words = trimmed.split(' ');
+    if (words.length >= 2 && words[0].isNotEmpty && words[1].isNotEmpty) {
       return '${words[0][0]}${words[1][0]}'.toUpperCase();
     }
-    return name.substring(0, name.length.clamp(0, 2)).toUpperCase();
+    return trimmed.isNotEmpty ? trimmed.substring(0, trimmed.length.clamp(0, 2)).toUpperCase() : 'DEL';
   }
 }
 

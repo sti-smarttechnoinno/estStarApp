@@ -31,11 +31,14 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final wilayas = ref
+    final assignedWilayas = ref.watch(delegateAssignedWilayasProvider);
+    final clientsWilayas = ref
         .read(clientsProvider)
         .map((c) => c.wilaya)
         .toSet()
-        .toList()
+        .toList();
+    
+    final wilayas = (assignedWilayas.isNotEmpty ? assignedWilayas : clientsWilayas).toSet().toList()
       ..sort();
 
     return Container(

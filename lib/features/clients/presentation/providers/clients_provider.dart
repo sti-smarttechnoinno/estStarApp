@@ -1,9 +1,58 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/api_service.dart';
+import '../../../auth/presentation/controller/auth_provider.dart';
 import '../../data/datasources/mock_clients.dart';
 import '../../domain/entities/client.dart';
 
-// All clients
+// Provider for assigned wilayas of current delegate
+final delegateAssignedWilayasProvider = Provider<List<String>>((ref) {
+  final authState = ref.watch(authProvider);
+  return authState.assignedWilayas;
+});
+
+// Provider for assigned region of current delegate
+final delegateAssignedRegionProvider = Provider<String>((ref) {
+  final authState = ref.watch(authProvider);
+  return authState.assignedRegion;
+});
+
+// Raw async clients provider fetching directly from Laravel Backend API
+final rawClientsProvider = FutureProvider<List<Client>>((ref) async {
+  try {
+    final response = await ApiService.get('/clients', queryParams: {'pageSize': '100'});
+    if (response is Map<String, dynamic> && response['data'] != null) {
+      final list = response['data'] as List;
+      final parsed = list.map((item) => Client.fromJson(item as Map<String, dynamic>)).toList();
+      if (parsed.isNotEmpty) return parsed;
+    }
+  } catch (_) {
+    // If backend endpoint is unreachable or errors, fallback to mockClients
+  }
+  return mockClients;
+});
+
+// Clients assigned to the logged-in delegate only (matching region and assigned wilayas)
 final clientsProvider = Provider<List<Client>>((ref) {
+  final asyncClients = ref.watch(rawClientsProvider);
+  final allClients = asyncClients.value;
+
+  if (allClients != null && allClients.isNotEmpty) {
+    final authState = ref.watch(authProvider);
+    final region = authState.assignedRegion;
+    final assignedWilayas = authState.assignedWilayas;
+    final delegateId = authState.delegateId;
+
+    final filtered = allClients.where((client) {
+      final isExplicitlyAssigned = client.delegateId != null && client.delegateId == delegateId;
+      final matchesRegionAndWilaya = (region.isEmpty || client.region == region) &&
+          (assignedWilayas.isEmpty || assignedWilayas.contains(client.wilaya));
+
+      return isExplicitlyAssigned || matchesRegionAndWilaya || (region.isEmpty && assignedWilayas.isEmpty);
+    }).toList();
+
+    return filtered.isNotEmpty ? filtered : allClients;
+  }
+
   return mockClients;
 });
 

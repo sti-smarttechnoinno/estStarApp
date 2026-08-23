@@ -39,7 +39,7 @@ class OrderInfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Title & Order Number (No Background Pill)
+          // Header: Title & Order Number
           Row(
             children: [
               Container(
@@ -60,9 +60,9 @@ class OrderInfoCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Détails Commande',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -86,7 +86,7 @@ class OrderInfoCard extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          // Metadata Grid Container
+          // Metadata Vertical Column Stack
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -96,48 +96,32 @@ class OrderInfoCard extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _DetailBox(
-                        icon: Icons.calendar_today_rounded,
-                        iconColor: AppColors.info,
-                        label: 'DATE DE CRÉATION',
-                        value: _formatDate(DateTime.now()),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _DetailBox(
-                        icon: Icons.badge_rounded,
-                        iconColor: AppColors.primary,
-                        label: 'DÉLÉGUÉ',
-                        value: delegate,
-                      ),
-                    ),
-                  ],
+                _DetailBox(
+                  icon: Icons.calendar_today_rounded,
+                  iconColor: AppColors.info,
+                  label: 'DATE DE CRÉATION',
+                  value: _formatDate(DateTime.now()),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _DetailBox(
-                        icon: Icons.location_on_rounded,
-                        iconColor: AppColors.warning,
-                        label: 'RÉGION',
-                        value: region,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _DetailBox(
-                        icon: Icons.map_rounded,
-                        iconColor: AppColors.success,
-                        label: 'WILAYA',
-                        value: wilaya,
-                      ),
-                    ),
-                  ],
+                _DetailBox(
+                  icon: Icons.badge_rounded,
+                  iconColor: AppColors.primary,
+                  label: 'DÉLÉGUÉ',
+                  value: delegate,
+                ),
+                const SizedBox(height: 10),
+                _DetailBox(
+                  icon: Icons.location_on_rounded,
+                  iconColor: AppColors.warning,
+                  label: 'RÉGION',
+                  value: region,
+                ),
+                const SizedBox(height: 10),
+                _DetailBox(
+                  icon: Icons.map_rounded,
+                  iconColor: AppColors.success,
+                  label: 'WILAYA',
+                  value: wilaya,
                 ),
               ],
             ),
@@ -175,7 +159,8 @@ class _DetailBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -189,17 +174,16 @@ class _DetailBox extends StatelessWidget {
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
               color: iconColor.withAlpha(15),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(9),
             ),
-            child: Icon(icon, size: 15, color: iconColor),
+            child: Icon(icon, size: 16, color: iconColor),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,7 +191,7 @@ class _DetailBox extends StatelessWidget {
                 Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 9,
+                    fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textTertiary,
                     letterSpacing: 0.3,
@@ -217,7 +201,7 @@ class _DetailBox extends StatelessWidget {
                 Text(
                   value,
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                     height: 1.2,

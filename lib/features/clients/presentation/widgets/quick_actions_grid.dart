@@ -31,7 +31,7 @@ class QuickActionsGrid extends StatelessWidget {
       ),
       _Action(
         icon: Icons.shopping_cart_rounded,
-        label: 'Créer Commande',
+        label: 'Commander',
         color: AppColors.primary,
         isPrimary: true,
         onTap: () {
@@ -144,12 +144,20 @@ class _ActionCardState extends State<_ActionCard> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                action.label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: isPrimary ? Colors.white : AppColors.textPrimary,
-                  fontSize: 11,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    action.label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: isPrimary ? Colors.white : AppColors.textPrimary,
+                      fontSize: 10.5,
+                    ),
+                  ),
                 ),
               ),
             ],

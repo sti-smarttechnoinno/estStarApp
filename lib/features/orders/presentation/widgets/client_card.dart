@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -6,44 +7,32 @@ import '../../domain/entities/client.dart';
 import '../providers/data_providers.dart';
 import '../providers/order_provider.dart';
 
-class ClientCard extends ConsumerStatefulWidget {
+class ClientCard extends ConsumerWidget {
   const ClientCard({super.key});
 
-  @override
-  ConsumerState<ClientCard> createState() => _ClientCardState();
-}
-
-class _ClientCardState extends ConsumerState<ClientCard> {
-  final _searchController = TextEditingController();
-  final _focusNode = FocusNode();
-  bool _showDropdown = false;
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    _focusNode.dispose();
-    super.dispose();
+  static void showClientSelectModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const ClientSelectModal(),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final selectedClient = ref.watch(selectedClientProvider);
-    final searchResults = ref.watch(clientSearchProvider(_searchController.text));
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.border.withAlpha(50),
-          width: 1,
-        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(6),
-            blurRadius: 12,
+            color: Colors.black.withAlpha(8),
+            blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
@@ -58,24 +47,24 @@ class _ClientCardState extends ConsumerState<ClientCard> {
               Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withAlpha(18),
+                      color: AppColors.primary.withAlpha(15),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
-                      Icons.business_center_rounded,
+                      Icons.business_center_outlined,
                       color: AppColors.primary,
-                      size: 18,
+                      size: 16,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Informations Client',
+                  const SizedBox(width: 10),
+                  const Text(
+                    'Client',
                     style: TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
@@ -83,165 +72,275 @@ class _ClientCardState extends ConsumerState<ClientCard> {
               ),
               if (selectedClient != null)
                 TextButton.icon(
-                  onPressed: () {
-                    ref.read(selectedClientProvider.notifier).state = null;
-                  },
+                  onPressed: () => showClientSelectModal(context),
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  icon: const Icon(Icons.swap_horiz_rounded, size: 15, color: AppColors.primary),
-                  label: const Text(
-                    'Changer',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                    foregroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
                     ),
                   ),
+                  icon: const Icon(Icons.swap_horiz_rounded, size: 16),
+                  label: const Text('Changer'),
                 ),
             ],
           ),
           const SizedBox(height: 16),
 
-          // Search / selector
+          // Client selection state
           if (selectedClient == null) ...[
-            TextFormField(
-              controller: _searchController,
-              focusNode: _focusNode,
-              onChanged: (value) {
-                setState(() => _showDropdown = value.isNotEmpty);
-                if (value.isNotEmpty) {
-                  _focusNode.requestFocus();
-                }
-              },
-              onTap: () {
-                if (_searchController.text.isNotEmpty) {
-                  setState(() => _showDropdown = true);
-                }
-              },
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Rechercher un client par nom, code ou wilaya...',
-                hintStyle: TextStyle(
-                  color: AppColors.textTertiary,
-                  fontSize: 12.5,
+            OutlinedButton.icon(
+              onPressed: () => showClientSelectModal(context),
+              icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+              label: const Text('Sélectionner un client'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
                 ),
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: AppColors.textTertiary,
-                  size: 18,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                filled: true,
-                fillColor: const Color(0xFFF8FAFC),
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border.withAlpha(80)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border.withAlpha(80)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
-                    width: 1.5,
-                  ),
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                minimumSize: const Size(double.infinity, 48),
               ),
             ),
-            if (_showDropdown && searchResults.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Container(
-                constraints: const BoxConstraints(maxHeight: 200),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border.withAlpha(80)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(8),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.all(4),
-                  itemCount: searchResults.length,
-                  separatorBuilder: (_, _) =>
-                      Divider(height: 1, color: AppColors.border.withAlpha(50)),
-                  itemBuilder: (context, index) {
-                    final client = searchResults[index];
-                    return ListTile(
-                      dense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 2,
-                      ),
-                      leading: CircleAvatar(
-                        radius: 14,
-                        backgroundColor: AppColors.primary.withAlpha(18),
-                        child: Text(
-                          client.name[0],
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      title: Text(
-                        client.name,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      subtitle: Text(
-                        '${client.code} • ${client.wilaya}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textTertiary,
-                        ),
-                      ),
-                      onTap: () {
-                        ref.read(selectedClientProvider.notifier).state =
-                            client;
-                        _searchController.clear();
-                        setState(() => _showDropdown = false);
-                        _focusNode.unfocus();
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
           ] else ...[
-            // Selected client info display
-            _SelectedClientDisplay(
-              client: selectedClient,
-            ),
+            _SelectedClientDisplay(client: selectedClient),
           ],
         ],
       ),
     )
         .animate()
-        .fadeIn(delay: 200.ms, duration: 300.ms)
-        .slideY(begin: 0.08, end: 0, delay: 200.ms, duration: 300.ms);
+        .fadeIn(delay: 150.ms, duration: 300.ms)
+        .slideY(begin: 0.06, end: 0, delay: 150.ms, duration: 300.ms);
+  }
+}
+
+class ClientSelectModal extends ConsumerStatefulWidget {
+  const ClientSelectModal({super.key});
+
+  @override
+  ConsumerState<ClientSelectModal> createState() => _ClientSelectModalState();
+}
+
+class _ClientSelectModalState extends ConsumerState<ClientSelectModal> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final clients = ref.watch(clientSearchProvider(_searchController.text));
+
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.75,
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          // Drag Handle
+          const SizedBox(height: 12),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.border,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+
+          // Header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sélectionner un client',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      'Clients disponibles du portefeuille',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 22),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1, color: AppColors.border),
+
+          // Search Input inside Modal
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+              autofocus: true,
+              style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                hintText: 'Rechercher par nom, code ou wilaya...',
+                hintStyle: const TextStyle(color: AppColors.textTertiary, fontSize: 13),
+                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textTertiary, size: 20),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {});
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.border.withAlpha(80)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                ),
+              ),
+            ),
+          ),
+
+          // Clients List
+          Expanded(
+            child: clients.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.business_center_outlined,
+                          size: 48,
+                          color: AppColors.textTertiary.withAlpha(100),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _searchController.text.isEmpty
+                              ? 'Aucun client enregistré'
+                              : 'Aucun client trouvé pour "${_searchController.text}"',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    itemCount: clients.length,
+                    separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border.withAlpha(50)),
+                    itemBuilder: (context, index) {
+                      final client = clients[index];
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        leading: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withAlpha(15),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Text(
+                              client.name.isNotEmpty ? client.name[0].toUpperCase() : 'C',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          client.name,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            'Code: ${client.code}  •  ${client.wilaya} (${client.region})',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textTertiary,
+                            ),
+                          ),
+                        ),
+                        trailing: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              client.phone.isNotEmpty ? client.phone : 'Tél. —',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withAlpha(10),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                '+ Choisir',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        onTap: () {
+                          ref.read(selectedClientProvider.notifier).state = client;
+                          HapticFeedback.lightImpact();
+                          Navigator.pop(context);
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -262,7 +361,6 @@ class _SelectedClientDisplay extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Client Header Block
           Row(
             children: [
               Container(
@@ -312,61 +410,35 @@ class _SelectedClientDisplay extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: AppColors.border,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.successLight,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 5,
+                            height: 5,
+                            decoration: const BoxDecoration(
+                              color: AppColors.success,
+                              shape: BoxShape.circle,
                             ),
                           ),
-                          child: Text(
-                            client.code,
+                          const SizedBox(width: 4),
+                          Text(
+                            client.statusLabel,
                             style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textSecondary,
-                              letterSpacing: 0.3,
+                              color: AppColors.success,
                             ),
                           ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.successLight,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 5,
-                                height: 5,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.success,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                client.statusLabel,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.success,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -378,34 +450,39 @@ class _SelectedClientDisplay extends StatelessWidget {
           Divider(height: 1, color: AppColors.border.withAlpha(80)),
           const SizedBox(height: 12),
 
-          // Detail Grid Items
-          Row(
+          // Details Column Stack (flex col) with prominent Client ID / Code
+          Column(
             children: [
-              Expanded(
-                child: _DetailBox(
-                  icon: Icons.location_on_rounded,
-                  iconColor: AppColors.primary,
-                  label: 'WILAYA & RÉGION',
-                  value: '${client.wilaya} (${client.region})',
-                ),
+              _DetailBox(
+                icon: Icons.badge_outlined,
+                iconColor: AppColors.primary,
+                label: 'CODE / ID CLIENT',
+                value: client.code.isNotEmpty ? client.code : client.id,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _DetailBox(
-                  icon: Icons.phone_rounded,
-                  iconColor: AppColors.success,
-                  label: 'TÉLÉPHONE',
-                  value: client.phone,
-                ),
+              const SizedBox(height: 8),
+              _DetailBox(
+                icon: Icons.location_on_rounded,
+                iconColor: AppColors.warning,
+                label: 'WILAYA & RÉGION',
+                value: '${client.wilaya} (${client.region})',
               ),
+              const SizedBox(height: 8),
+              _DetailBox(
+                icon: Icons.phone_rounded,
+                iconColor: AppColors.success,
+                label: 'TÉLÉPHONE',
+                value: client.phone.isNotEmpty ? client.phone : '—',
+              ),
+              if (client.address.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _DetailBox(
+                  icon: Icons.storefront_rounded,
+                  iconColor: AppColors.info,
+                  label: 'ADRESSE DU POINT DE VENTE',
+                  value: client.address,
+                ),
+              ],
             ],
-          ),
-          const SizedBox(height: 8),
-          _DetailBox(
-            icon: Icons.storefront_rounded,
-            iconColor: AppColors.info,
-            label: 'ADRESSE DU POINT DE VENTE',
-            value: client.address,
           ),
         ],
       ),
@@ -429,6 +506,7 @@ class _DetailBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -443,17 +521,16 @@ class _DetailBox extends StatelessWidget {
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(5),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: iconColor.withAlpha(15),
-              borderRadius: BorderRadius.circular(7),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, size: 14, color: iconColor),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,10 +548,10 @@ class _DetailBox extends StatelessWidget {
                 Text(
                   value,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
-                    height: 1.25,
+                    height: 1.2,
                   ),
                 ),
               ],

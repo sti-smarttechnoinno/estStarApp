@@ -7,7 +7,6 @@ class OrderDetailsCard extends StatelessWidget {
   final String delegate;
   final String region;
   final String client;
-  final String paymentMethod;
   final DateTime createdAt;
 
   const OrderDetailsCard({
@@ -16,7 +15,6 @@ class OrderDetailsCard extends StatelessWidget {
     required this.delegate,
     required this.region,
     required this.client,
-    required this.paymentMethod,
     required this.createdAt,
   });
 
@@ -24,10 +22,10 @@ class OrderDetailsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(8),
@@ -39,11 +37,12 @@ class OrderDetailsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Title Row
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   color: AppColors.info.withAlpha(15),
                   borderRadius: BorderRadius.circular(10),
@@ -51,71 +50,90 @@ class OrderDetailsCard extends StatelessWidget {
                 child: const Icon(
                   Icons.notes_outlined,
                   color: AppColors.info,
-                  size: 18,
+                  size: 17,
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
+              const SizedBox(width: 10),
+              const Expanded(
                 child: Text(
                   'Détails de la commande',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 5,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.warningLight,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Text(
-                'En attente',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.warning,
-                ),
-              ),
-            ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
+
+          // Status of order details under the title
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 6,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.warningLight,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.warning.withAlpha(40)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: AppColors.warning,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Text(
+                  'Statut : En attente',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.warning,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
           const Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 16),
-          _DetailRow(
-            icon: Icons.calendar_today_outlined,
-            label: 'Date de création',
-            value: _formatDate(createdAt),
-          ),
-          const SizedBox(height: 14),
-          _DetailRow(
-            icon: Icons.person_outline_rounded,
-            label: 'Délégué',
-            value: delegate,
-          ),
-          const SizedBox(height: 14),
-          _DetailRow(
-            icon: Icons.location_on_outlined,
-            label: 'Région',
-            value: region,
-          ),
-          const SizedBox(height: 14),
-          _DetailRow(
-            icon: Icons.business_outlined,
-            label: 'Client',
-            value: client,
-          ),
-          const SizedBox(height: 14),
-          _DetailRow(
-            icon: Icons.payment_outlined,
-            label: 'Paiement',
-            value: paymentMethod,
+
+          // Detail cards stacked vertically (Title on top, description underneath)
+          Column(
+            children: [
+              _DetailRow(
+                icon: Icons.calendar_today_outlined,
+                label: 'DATE DE CRÉATION',
+                value: _formatDate(createdAt),
+              ),
+              const SizedBox(height: 10),
+              _DetailRow(
+                icon: Icons.person_outline_rounded,
+                label: 'DÉLÉGUÉ COMMERCIAL',
+                value: delegate.isNotEmpty ? delegate : '—',
+              ),
+              const SizedBox(height: 10),
+              _DetailRow(
+                icon: Icons.location_on_outlined,
+                label: 'RÉGION',
+                value: region.isNotEmpty ? region : '—',
+              ),
+              const SizedBox(height: 10),
+              _DetailRow(
+                icon: Icons.business_outlined,
+                label: 'CLIENT POINT DE VENTE',
+                value: client.isNotEmpty ? client : '—',
+              ),
+            ],
           ),
         ],
       ),
@@ -149,30 +167,60 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: AppColors.textTertiary),
-        const SizedBox(width: 12),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 15,
-            color: AppColors.textTertiary,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border.withAlpha(60)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(4),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
-        ),
-        const Spacer(),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withAlpha(15),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 16, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textTertiary,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    height: 1.25,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

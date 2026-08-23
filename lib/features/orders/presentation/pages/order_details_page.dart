@@ -4,15 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/pdf_invoice_service.dart';
 import '../providers/order_details_provider.dart';
 import '../widgets/order_header_card.dart';
 import '../widgets/client_information_card.dart';
 import '../widgets/order_timeline.dart';
 import '../widgets/products_section.dart';
-import '../widgets/payment_summary_card.dart';
 import '../widgets/notes_card.dart';
 import '../widgets/quick_actions_card.dart';
-import '../widgets/system_status_card.dart';
+import '../widgets/ordered_products_card.dart';
 
 class OrderDetailsPage extends ConsumerWidget {
   final String orderId;
@@ -128,7 +128,26 @@ class OrderDetailsPage extends ConsumerWidget {
                                 ],
                               ),
                               child: IconButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  final orderedProducts = details.order.items
+                                      .map((item) => OrderedProduct(
+                                            name: item.product.name,
+                                            reference: item.product.code,
+                                            quantity: item.quantity,
+                                            price: item.subtotal,
+                                          ))
+                                      .toList();
+
+                                  PdfInvoiceService.generateAndDownloadOrderPdf(
+                                    orderNumber: details.order.orderNumber,
+                                    clientName: details.order.client.name,
+                                    delegateName: details.delegateName,
+                                    region: details.order.client.region,
+                                    totalAmount: details.order.totalAmount,
+                                    createdAt: details.order.createdAt,
+                                    products: orderedProducts,
+                                  );
+                                },
                                 icon: const Icon(
                                   Icons.picture_as_pdf_rounded,
                                   color: AppColors.danger,
@@ -186,13 +205,6 @@ class OrderDetailsPage extends ConsumerWidget {
 
                     const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-                    // Payment summary
-                    SliverToBoxAdapter(
-                      child: PaymentSummaryCard(payment: details.payment),
-                    ),
-
-                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
                     // Notes
                     SliverToBoxAdapter(
                       child: NotesCard(
@@ -206,13 +218,6 @@ class OrderDetailsPage extends ConsumerWidget {
                     // Quick actions
                     SliverToBoxAdapter(
                       child: QuickActionsCard(orderId: details.order.id),
-                    ),
-
-                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-                    // System status
-                    const SliverToBoxAdapter(
-                      child: SystemStatusCard(),
                     ),
 
                     // Bottom spacing for navigation bar

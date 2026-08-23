@@ -7,6 +7,7 @@ import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/orders/presentation/pages/order_details_page.dart';
 import '../../features/clients/presentation/pages/clients_page.dart';
 import '../../features/clients/presentation/pages/client_details_page.dart';
+import '../../features/products/presentation/pages/products_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/orders/presentation/widgets/ordered_products_card.dart';
@@ -64,6 +65,11 @@ final appRouter = GoRouter(
       ],
     ),
     GoRoute(
+      path: '/products',
+      name: 'products',
+      builder: (context, state) => const ProductsPage(),
+    ),
+    GoRoute(
       path: '/orders/new',
       name: 'new-order',
       builder: (context, state) => const NewOrderPage(),
@@ -77,8 +83,8 @@ final appRouter = GoRouter(
           orderNumber: extra['orderNumber'] as String? ?? 'CMD-000000-0000',
           orderId: extra['orderId'] as String? ?? '0',
           clientName: extra['clientName'] as String? ?? '',
-          delegate: extra['delegate'] as String? ?? 'Ahmed Benali',
-          region: extra['region'] as String? ?? 'Région Est',
+          delegate: extra['delegate'] as String? ?? 'Délégué',
+          region: extra['region'] as String? ?? '',
           totalAmount: extra['totalAmount'] as double? ?? 0,
           createdAt: extra['createdAt'] as DateTime? ?? DateTime.now(),
           products: extra['products'] as List<OrderedProduct>? ?? const [],

@@ -1,17 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/api_service.dart';
 import '../../domain/models/dashboard_models.dart';
 
 class DashboardState {
   final double balance;
-  final double creditLimit;
+  final int monthlyOrdersCount;
   final DashboardStats stats;
   final List<Order> recentOrders;
   final bool isLoading;
   final bool balanceVisible;
 
   const DashboardState({
-    this.balance = 245700,
-    this.creditLimit = 500000,
+    this.balance = 0.0,
+    this.monthlyOrdersCount = 0,
     required this.stats,
     required this.recentOrders,
     this.isLoading = false,
@@ -20,7 +21,7 @@ class DashboardState {
 
   DashboardState copyWith({
     double? balance,
-    double? creditLimit,
+    int? monthlyOrdersCount,
     DashboardStats? stats,
     List<Order>? recentOrders,
     bool? isLoading,
@@ -28,7 +29,7 @@ class DashboardState {
   }) {
     return DashboardState(
       balance: balance ?? this.balance,
-      creditLimit: creditLimit ?? this.creditLimit,
+      monthlyOrdersCount: monthlyOrdersCount ?? this.monthlyOrdersCount,
       stats: stats ?? this.stats,
       recentOrders: recentOrders ?? this.recentOrders,
       isLoading: isLoading ?? this.isLoading,
@@ -42,54 +43,48 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       : super(
           const DashboardState(
             stats: DashboardStats(
-              pendingOrders: 12,
-              validatedOrders: 5,
-              deliveringOrders: 3,
-              productsOrdered: 20,
+              pendingOrders: 0,
+              validatedOrders: 0,
+              deliveringOrders: 0,
+              productsOrdered: 0,
             ),
             recentOrders: [],
           ),
         ) {
-    _loadMockData();
+    loadRealData();
   }
 
-  void _loadMockData() {
-    state = state.copyWith(
-      recentOrders: [
-        Order(
-          id: 'CMD-250527-001',
-          clientName: 'Boutique El Wafa',
-          date: DateTime(2026, 5, 27),
-          time: '09:15',
-          amount: 45000,
-          status: OrderStatus.pending,
-        ),
-        Order(
-          id: 'CMD-250527-002',
-          clientName: 'CyberTech Plus',
-          date: DateTime(2026, 5, 27),
-          time: '08:42',
-          amount: 120000,
-          status: OrderStatus.validated,
-        ),
-        Order(
-          id: 'CMD-250526-015',
-          clientName: 'Phone Center',
-          date: DateTime(2026, 5, 26),
-          time: '17:30',
-          amount: 78500,
-          status: OrderStatus.delivered,
-        ),
-        Order(
-          id: 'CMD-250526-012',
-          clientName: 'Digital World',
-          date: DateTime(2026, 5, 26),
-          time: '14:20',
-          amount: 33000,
-          status: OrderStatus.rejected,
-        ),
-      ],
-    );
+  Future<void> loadRealData() async {
+    state = state.copyWith(isLoading: true);
+    try {
+      // 1. Fetch KPIs & Balance
+      final kpiRes = await ApiService.get('/orders/kpis');
+      if (kpiRes is Map<String, dynamic>) {
+        final balanceVal = (kpiRes['balance'] as num?)?.toDouble() ?? 0.0;
+        final monthlyOrders = (kpiRes['monthlyOrdersCount'] as num?)?.toInt() ?? 0;
+        final stats = DashboardStats.fromJson(kpiRes);
+
+        state = state.copyWith(
+          balance: balanceVal,
+          monthlyOrdersCount: monthlyOrders,
+          stats: stats,
+        );
+      }
+
+      // 2. Fetch Recent Orders
+      final ordersRes = await ApiService.get('/orders', queryParams: {'pageSize': '5'});
+      if (ordersRes is Map<String, dynamic> && ordersRes['data'] is List) {
+        final rawList = ordersRes['data'] as List;
+        final ordersList = rawList
+            .map((item) => Order.fromJson(item as Map<String, dynamic>))
+            .toList();
+        state = state.copyWith(recentOrders: ordersList);
+      }
+    } catch (_) {
+      // Retain current state on error
+    } finally {
+      state = state.copyWith(isLoading: false);
+    }
   }
 
   void toggleBalanceVisibility() {

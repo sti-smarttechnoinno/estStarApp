@@ -11,8 +11,10 @@ class FloatingOrderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+
     return Positioned(
-      bottom: AppConstants.bottomNavHeight + AppConstants.lg,
+      bottom: bottomPadding > 0 ? bottomPadding + 10 : 20,
       left: AppConstants.xl,
       right: AppConstants.xl,
       child: GestureDetector(

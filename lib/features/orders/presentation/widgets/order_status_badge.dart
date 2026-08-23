@@ -34,6 +34,8 @@ class OrderStatusBadge extends StatelessWidget {
         return 'Brouillon';
       case OrderStatus.pending:
         return 'En attente';
+      case OrderStatus.partiallyValidated:
+        return 'Validée (Partielle)';
       case OrderStatus.approved:
         return 'Validée';
       case OrderStatus.preparing:
@@ -53,6 +55,8 @@ class OrderStatusBadge extends StatelessWidget {
         return (const Color(0xFFF3F4F6), AppColors.textTertiary);
       case OrderStatus.pending:
         return (AppColors.warningLight, AppColors.warning);
+      case OrderStatus.partiallyValidated:
+        return (AppColors.infoLight, AppColors.info);
       case OrderStatus.approved:
         return (AppColors.successLight, AppColors.success);
       case OrderStatus.preparing:

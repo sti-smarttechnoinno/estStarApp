@@ -1,21 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/utils/pdf_invoice_service.dart';
+import '../providers/order_details_provider.dart';
+import '../widgets/ordered_products_card.dart';
 
-class QuickActionsCard extends StatelessWidget {
+class QuickActionsCard extends ConsumerWidget {
   final String orderId;
 
   const QuickActionsCard({super.key, required this.orderId});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final details = ref.watch(orderDetailsProvider(orderId));
+
     final actions = [
       _ActionItem(
         icon: Icons.picture_as_pdf_rounded,
         label: 'Télécharger PDF',
         color: AppColors.danger,
-        onTap: () {},
+        onTap: () {
+          final orderedProducts = details.order.items
+              .map((item) => OrderedProduct(
+                    name: item.product.name,
+                    reference: item.product.code,
+                    quantity: item.quantity,
+                    price: item.subtotal,
+                  ))
+              .toList();
+
+          PdfInvoiceService.generateAndDownloadOrderPdf(
+            orderNumber: details.order.orderNumber,
+            clientName: details.order.client.name,
+            delegateName: details.delegateName,
+            region: details.order.client.region,
+            totalAmount: details.order.totalAmount,
+            createdAt: details.order.createdAt,
+            products: orderedProducts,
+          );
+        },
       ),
       _ActionItem(
         icon: Icons.share_rounded,

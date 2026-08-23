@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../providers/clients_provider.dart';
 
-class ClientEmptyState extends StatelessWidget {
+class ClientEmptyState extends ConsumerWidget {
   final String? title;
   final String? subtitle;
+  final VoidCallback? onRefresh;
 
   const ClientEmptyState({
     super.key,
     this.title,
     this.subtitle,
+    this.onRefresh,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -57,7 +60,13 @@ class ClientEmptyState extends StatelessWidget {
             const SizedBox(height: 28),
             ElevatedButton.icon(
               onPressed: () {
-                context.go('/dashboard');
+                if (onRefresh != null) {
+                  onRefresh!();
+                } else {
+                  ref.read(searchQueryProvider.notifier).state = '';
+                  ref.read(clientsFilterProvider.notifier).state = const ClientsFilter();
+                  ref.invalidate(rawClientsProvider);
+                }
               },
               icon: const Icon(Icons.refresh_rounded, size: 20),
               label: const Text('Actualiser'),

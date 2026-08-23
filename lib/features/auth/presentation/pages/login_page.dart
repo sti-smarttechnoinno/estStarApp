@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../controller/auth_provider.dart';
 import '../widgets/logo_widget.dart';
@@ -56,17 +57,39 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       return;
     }
 
-    if (password.length < 8) {
+    if (password.length < 4) {
       setState(
-          () => _passwordError = 'Le mot de passe doit contenir au moins 8 caractères.');
+          () => _passwordError = 'Le mot de passe doit contenir au moins 4 caractères.');
       return;
     }
 
     ref.read(authProvider.notifier).login(username, password);
   }
 
+  void _clearAuthError() {
+    final authState = ref.read(authProvider);
+    if (authState.status == AuthStatus.error) {
+      ref.read(authProvider.notifier).reset();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen<AuthState>(authProvider, (previous, next) {
+      if (next.status == AuthStatus.authenticated) {
+        context.go('/dashboard');
+      }
+    });
+
+    final authState = ref.watch(authProvider);
+    if (authState.status == AuthStatus.authenticated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.go('/dashboard');
+        }
+      });
+    }
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -119,6 +142,58 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
                   const SizedBox(height: 24),
 
+                  // Auth Error Banner
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final authState = ref.watch(authProvider);
+                      if (authState.status == AuthStatus.error &&
+                          authState.errorMessage != null) {
+                        return Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 16),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.dangerLight,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.danger.withAlpha(60),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                color: AppColors.danger,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  authState.errorMessage!,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.danger,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                            .animate()
+                            .fadeIn(duration: 200.ms)
+                            .shake(
+                              hz: 3,
+                              curve: Curves.easeOut,
+                              duration: 400.ms,
+                            );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+
                   // Login Card
                   LoginCard(
                     child: Column(
@@ -128,6 +203,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           controller: _usernameController,
                           errorText: _usernameError,
                           onChanged: (_) {
+                            _clearAuthError();
                             if (_usernameError != null) {
                               setState(() => _usernameError = null);
                             }
@@ -138,6 +214,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           controller: _passwordController,
                           errorText: _passwordError,
                           onChanged: (_) {
+                            _clearAuthError();
                             if (_passwordError != null) {
                               setState(() => _passwordError = null);
                             }

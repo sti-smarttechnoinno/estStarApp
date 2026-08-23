@@ -198,6 +198,8 @@ class _OrderRow extends StatelessWidget {
     switch (status) {
       case OrderStatus.pending:
         return AppColors.warning;
+      case OrderStatus.partiallyValidated:
+        return AppColors.info;
       case OrderStatus.approved:
         return AppColors.success;
       case OrderStatus.rejected:
@@ -258,6 +260,8 @@ class _MiniStatusBadge extends StatelessWidget {
     switch (status) {
       case OrderStatus.pending:
         return (AppColors.warningLight, AppColors.warning);
+      case OrderStatus.partiallyValidated:
+        return (AppColors.infoLight, AppColors.info);
       case OrderStatus.approved:
         return (AppColors.successLight, AppColors.success);
       case OrderStatus.rejected:
@@ -279,6 +283,8 @@ class _MiniStatusBadge extends StatelessWidget {
         return 'Brouillon';
       case OrderStatus.pending:
         return 'En attente';
+      case OrderStatus.partiallyValidated:
+        return 'Validée (Partielle)';
       case OrderStatus.approved:
         return 'Validée';
       case OrderStatus.rejected:

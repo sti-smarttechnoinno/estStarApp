@@ -21,6 +21,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(days: 1)),
     customerSince: DateTime(2022, 3, 15),
     isFavorite: true,
+    delegateId: 'del-1',
   ),
   Client(
     id: '2',
@@ -42,6 +43,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(hours: 5)),
     customerSince: DateTime(2021, 8, 20),
     isFavorite: true,
+    delegateId: 'del-1',
   ),
   Client(
     id: '3',
@@ -63,6 +65,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(days: 3)),
     customerSince: DateTime(2023, 1, 10),
     isFavorite: false,
+    delegateId: 'del-2',
   ),
   Client(
     id: '4',
@@ -84,6 +87,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(hours: 2)),
     customerSince: DateTime(2020, 5, 1),
     isFavorite: true,
+    delegateId: 'del-1',
   ),
   Client(
     id: '5',
@@ -105,6 +109,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(days: 2)),
     customerSince: DateTime(2023, 6, 15),
     isFavorite: false,
+    delegateId: 'del-3',
   ),
   Client(
     id: '6',
@@ -126,6 +131,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(days: 30)),
     customerSince: DateTime(2022, 11, 5),
     isFavorite: false,
+    delegateId: 'del-4',
   ),
   Client(
     id: '7',
@@ -147,6 +153,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(hours: 8)),
     customerSince: DateTime(2021, 12, 1),
     isFavorite: true,
+    delegateId: 'del-2',
   ),
   Client(
     id: '8',
@@ -168,6 +175,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(days: 45)),
     customerSince: DateTime(2024, 1, 20),
     isFavorite: false,
+    delegateId: 'del-4',
   ),
   Client(
     id: '9',
@@ -189,6 +197,7 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(days: 4)),
     customerSince: DateTime(2023, 9, 1),
     isFavorite: false,
+    delegateId: 'del-1',
   ),
   Client(
     id: '10',
@@ -210,5 +219,6 @@ final mockClients = [
     lastOrderDate: DateTime.now().subtract(const Duration(hours: 1)),
     customerSince: DateTime(2019, 2, 10),
     isFavorite: true,
+    delegateId: 'del-4',
   ),
 ];

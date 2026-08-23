@@ -21,26 +21,32 @@ class ActionButtons extends ConsumerWidget {
                 // Navigate to order details
                 context.push('/orders/$orderId');
               },
-              icon: const Icon(Icons.description_outlined, size: 20),
-              label: const Text('Voir la commande'),
+              icon: const Icon(Icons.description_outlined, size: 17),
+              label: const Text(
+                'Voir la commande',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.textPrimary,
                 side: const BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Expanded(
             child: ElevatedButton.icon(
               onPressed: () {
                 context.go('/dashboard');
               },
-              icon: const Icon(Icons.home_outlined, size: 20),
-              label: const Text('Retour à l\'accueil'),
+              icon: const Icon(Icons.home_outlined, size: 17),
+              label: const Text(
+                'Retour à l\'accueil',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -48,7 +54,7 @@ class ActionButtons extends ConsumerWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
           ),

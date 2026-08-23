@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../auth/presentation/controller/auth_provider.dart';
 
-class DashboardHeader extends StatelessWidget {
+class DashboardHeader extends ConsumerWidget {
   const DashboardHeader({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authProvider);
+    final userName = authState.user?['name'] as String? ?? 'Délégué';
+    final role = authState.user?['role'] as String? ?? 'Délégué';
+    final region = authState.user?['region'] as String? ?? '';
+
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -61,11 +68,11 @@ class DashboardHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Ahmed Benali',
+                    userName,
                     style: AppTypography.cardTitle,
                   ),
                   Text(
-                    'Délégué • Région Est',
+                    region.isNotEmpty ? '$role • $region' : role,
                     style: AppTypography.caption.copyWith(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w500,

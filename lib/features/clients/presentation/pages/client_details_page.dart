@@ -46,7 +46,7 @@ class ClientDetailsPage extends ConsumerWidget {
                         // Header
                         SliverToBoxAdapter(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                             child: Row(
                               children: [
                                 GestureDetector(
@@ -185,7 +185,7 @@ class ClientDetailsPage extends ConsumerWidget {
                         // Bottom spacing for floating button
                         const SliverToBoxAdapter(
                           child: SizedBox(
-                            height: 140,
+                            height: 90,
                           ),
                         ),
                       ],

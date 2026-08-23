@@ -1,29 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/api_service.dart';
 import '../../domain/entities/client.dart';
 import '../../domain/entities/order_item.dart';
 import '../../domain/entities/product.dart';
 
-import '../../data/datasources/mock_data.dart';
-
-// Selected client (default to mockClients.first for testing)
-final selectedClientProvider = StateProvider<Client?>((ref) => mockClients.first);
+// Selected client (null by default)
+final selectedClientProvider = StateProvider<Client?>((ref) => null);
 
 // Current step (0=client, 1=products, 2=confirmation)
-final currentStepProvider = StateProvider<int>((ref) => 1);
+final currentStepProvider = StateProvider<int>((ref) => 0);
 
-// Order items
+// Order items (empty by default)
 final orderItemsProvider =
     StateNotifierProvider<OrderItemsNotifier, List<OrderItem>>((ref) {
   return OrderItemsNotifier();
 });
 
 class OrderItemsNotifier extends StateNotifier<List<OrderItem>> {
-  OrderItemsNotifier()
-      : super([
-          OrderItem(product: mockProducts[0], quantity: 50, customDiscountPercent: 5.0),
-          OrderItem(product: mockProducts[1], quantity: 20, customDiscountPercent: 4.0),
-          OrderItem(product: mockProducts[2], quantity: 100, customDiscountPercent: 2.75),
-        ]);
+  OrderItemsNotifier() : super([]);
 
   void addProduct(Product product, int quantity, {double? customDiscountPercent}) {
     final existing = state.indexWhere((i) => i.product.id == product.id);
@@ -33,7 +27,7 @@ class OrderItemsNotifier extends StateNotifier<List<OrderItem>> {
       OrderItem(
         product: product,
         quantity: quantity,
-        customDiscountPercent: customDiscountPercent,
+        customDiscountPercent: customDiscountPercent ?? 0.0,
       ),
     ];
   }
@@ -83,19 +77,21 @@ final orderNotesProvider = StateProvider<String>((ref) => '');
 // Summary computed
 final orderSummaryProvider = Provider<OrderSummary>((ref) {
   final items = ref.watch(orderItemsProvider);
-  final subtotal =
-      items.fold(0.0, (sum, item) => sum + item.subtotal);
+  final grossSubtotal =
+      items.fold(0.0, (sum, item) => sum + (item.product.nominalPrice * item.quantity));
   final discount =
       items.fold(0.0, (sum, item) => sum + item.discountTotal);
+  final totalAmountAfterDiscount =
+      items.fold(0.0, (sum, item) => sum + item.subtotal);
   final totalQuantity =
       items.fold(0, (sum, item) => sum + item.quantity);
 
   return OrderSummary(
     productCount: items.length,
     totalQuantity: totalQuantity,
-    subtotal: subtotal,
+    subtotal: grossSubtotal,
     discount: discount,
-    totalAmount: subtotal,
+    totalAmount: totalAmountAfterDiscount,
   );
 });
 
@@ -154,3 +150,48 @@ class OrderValidation {
 
 // Loading / submission
 final orderSubmittingProvider = StateProvider<bool>((ref) => false);
+
+/// Helper function to submit order directly to Laravel backend DB
+Future<Map<String, dynamic>> submitOrderToBackend(WidgetRef ref) async {
+  final client = ref.read(selectedClientProvider);
+  final items = ref.read(orderItemsProvider);
+  final notes = ref.read(orderNotesProvider);
+
+  if (client == null) {
+    throw Exception('Veuillez sélectionner un client pour valider la commande.');
+  }
+
+  if (items.isEmpty) {
+    throw Exception('Veuillez ajouter au moins un produit à la commande.');
+  }
+
+  final itemsPayload = items.map((item) {
+    return {
+      'product_id': item.product.id,
+      'product_name': item.product.name,
+      'reference': item.product.code,
+      'unit_price': item.unitPrice, // Price AFTER discount
+      'quantity': item.quantity,
+    };
+  }).toList();
+
+  final payload = {
+    'client_id': client.id,
+    'client_name': client.name,
+    'region': client.region,
+    'wilaya': client.wilaya,
+    'notes': notes,
+    'items': itemsPayload,
+  };
+
+  try {
+    final response = await ApiService.post('/orders', body: payload);
+    if (response is Map<String, dynamic>) {
+      final data = response['data'] as Map<String, dynamic>? ?? response;
+      return data;
+    }
+    return {};
+  } catch (e) {
+    rethrow;
+  }
+}

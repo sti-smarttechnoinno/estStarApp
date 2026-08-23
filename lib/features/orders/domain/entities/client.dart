@@ -21,6 +21,19 @@ class Client {
     this.status = ClientStatus.active,
   });
 
+  factory Client.fromJson(Map<String, dynamic> json) {
+    return Client(
+      id: json['id']?.toString() ?? '',
+      code: json['code']?.toString() ?? json['client_code']?.toString() ?? '',
+      name: json['name']?.toString() ?? json['company_name']?.toString() ?? '',
+      region: json['region']?.toString() ?? '',
+      wilaya: json['wilaya']?.toString() ?? '',
+      address: json['address']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? '',
+      status: ClientStatus.active,
+    );
+  }
+
   String get statusLabel {
     switch (status) {
       case ClientStatus.active:

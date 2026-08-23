@@ -1,7 +1,7 @@
 import 'client.dart';
 import 'order_item.dart';
 
-enum OrderStatus { draft, pending, approved, rejected, preparing, delivered, cancelled }
+enum OrderStatus { draft, pending, partiallyValidated, approved, rejected, preparing, delivered, cancelled }
 
 class Order {
   final String id;
@@ -43,8 +43,10 @@ class Order {
         return 'Brouillon';
       case OrderStatus.pending:
         return 'En attente';
+      case OrderStatus.partiallyValidated:
+        return 'Validée (Partielle)';
       case OrderStatus.approved:
-        return 'Approuvée';
+        return 'Validée (Totale)';
       case OrderStatus.rejected:
         return 'Rejetée';
       case OrderStatus.preparing:

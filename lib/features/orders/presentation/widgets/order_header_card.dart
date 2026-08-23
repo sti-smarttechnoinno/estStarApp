@@ -148,42 +148,6 @@ class OrderHeaderCard extends StatelessWidget {
               ],
             ),
           ),
-
-          const SizedBox(height: 12),
-
-          // Delegate info column
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border.withAlpha(50)),
-            ),
-            child: Column(
-              children: [
-                _InfoRowItem(
-                  icon: Icons.person_outline_rounded,
-                  title: 'Délégué Comercial',
-                  value: details.delegateName,
-                  color: AppColors.info,
-                ),
-                Divider(height: 10, color: AppColors.border.withAlpha(40)),
-                _InfoRowItem(
-                  icon: Icons.public_outlined,
-                  title: 'Région',
-                  value: details.delegateRegion,
-                  color: AppColors.purple,
-                ),
-                Divider(height: 10, color: AppColors.border.withAlpha(40)),
-                _InfoRowItem(
-                  icon: Icons.location_on_outlined,
-                  title: 'Wilaya / Ville',
-                  value: details.delegateWilaya,
-                  color: AppColors.warning,
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -254,6 +218,8 @@ class _StatusBadge extends StatelessWidget {
         return (AppColors.textTertiary.withAlpha(30), AppColors.textSecondary);
       case OrderStatus.pending:
         return (AppColors.warningLight, AppColors.warning);
+      case OrderStatus.partiallyValidated:
+        return (AppColors.infoLight, AppColors.info);
       case OrderStatus.approved:
         return (AppColors.successLight, AppColors.success);
       case OrderStatus.rejected:
@@ -273,8 +239,10 @@ class _StatusBadge extends StatelessWidget {
         return 'Brouillon';
       case OrderStatus.pending:
         return 'En attente';
+      case OrderStatus.partiallyValidated:
+        return 'Validée (Partielle)';
       case OrderStatus.approved:
-        return 'Validée';
+        return 'Validée (Totale)';
       case OrderStatus.rejected:
         return 'Rejetée';
       case OrderStatus.preparing:
@@ -284,54 +252,5 @@ class _StatusBadge extends StatelessWidget {
       case OrderStatus.cancelled:
         return 'Annulée';
     }
-  }
-}
-
-class _InfoRowItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String value;
-  final Color color;
-
-  const _InfoRowItem({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            color: color.withAlpha(15),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Icon(icon, size: 12, color: color),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 11.5,
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const Spacer(),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ],
-    );
   }
 }

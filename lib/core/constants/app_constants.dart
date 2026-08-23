@@ -1,4 +1,9 @@
 abstract final class AppConstants {
+  // API Server Configuration (Local Wi-Fi Network IP)
+  static const String serverIp = '192.168.1.83';
+  static const String serverPort = '8000';
+  static const String apiBaseUrl = 'http://$serverIp:$serverPort/api';
+
   // Spacing
   static const double xs = 4;
   static const double sm = 8;

@@ -33,119 +33,132 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
     final filteredClients = ref.watch(filteredClientsProvider);
     final filter = ref.watch(clientsFilterProvider);
 
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(
-        parent: BouncingScrollPhysics(),
-      ),
-      slivers: [
-        // Header
-        SliverToBoxAdapter(
-          child: ClientsHeader(onFilterPressed: _showFilterSheet),
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () async {
+        ref.invalidate(rawClientsProvider);
+        await ref.read(rawClientsProvider.future);
+      },
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
         ),
-
-        const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-        // Statistics
-        const SliverToBoxAdapter(child: StatisticsCards()),
-
-        const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-        // Search
-        const SliverToBoxAdapter(child: ClientsSearchBar()),
-
-        const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-        // Favorites
-        const SliverToBoxAdapter(child: FavoriteClients()),
-
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-
-        // Filter indicator
-        if (filter.hasActiveFilters)
+        slivers: [
+          // Header
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Icon(Icons.filter_alt_outlined,
-                      size: 16, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${filteredClients.length} résultat${filteredClients.length > 1 ? 's' : ''}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: () {
-                      ref.read(clientsFilterProvider.notifier).state =
-                          const ClientsFilter();
-                    },
-                    child: Text(
-                      'Effacer',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.danger,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: ClientsHeader(onFilterPressed: _showFilterSheet),
           ),
 
-        if (filter.hasActiveFilters)
-          const SliverToBoxAdapter(child: SizedBox(height: 12)),
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
-        // Clients List
-        if (filteredClients.isEmpty)
-          const SliverToBoxAdapter(
-            child: ClientEmptyState(),
-          )
-        else ...[
-          // Count
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                '${filteredClients.length} client${filteredClients.length > 1 ? 's' : ''}',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textTertiary,
+          // Statistics
+          const SliverToBoxAdapter(child: StatisticsCards()),
+
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+          // Search
+          const SliverToBoxAdapter(child: ClientsSearchBar()),
+
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+          // Favorites
+          const SliverToBoxAdapter(child: FavoriteClients()),
+
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+
+          // Filter indicator
+          if (filter.hasActiveFilters)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Icon(Icons.filter_alt_outlined,
+                        size: 16, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${filteredClients.length} résultat${filteredClients.length > 1 ? 's' : ''}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: () {
+                        ref.read(clientsFilterProvider.notifier).state =
+                            const ClientsFilter();
+                      },
+                      child: Text(
+                        'Effacer',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
-          // Client cards
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            sliver: SliverList.separated(
-              itemCount: filteredClients.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 16),
-              itemBuilder: (context, index) {
-                final client = filteredClients[index];
-                return RepaintBoundary(
-                  child: ClientCard(client: client, index: index),
-                );
-              },
-            ),
-          ),
+          if (filter.hasActiveFilters)
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
-          // Bottom spacer
-          const SliverToBoxAdapter(
-            child: SizedBox(
-              height: AppConstants.bottomNavHeight + AppConstants.xxl,
+          // Clients List
+          if (filteredClients.isEmpty)
+            SliverToBoxAdapter(
+              child: ClientEmptyState(
+                onRefresh: () {
+                  ref.read(searchQueryProvider.notifier).state = '';
+                  ref.read(clientsFilterProvider.notifier).state = const ClientsFilter();
+                  ref.invalidate(rawClientsProvider);
+                },
+              ),
+            )
+          else ...[
+            // Count
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(
+                  '${filteredClients.length} client${filteredClients.length > 1 ? 's' : ''}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ),
             ),
-          ),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+
+            // Client cards
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverList.separated(
+                itemCount: filteredClients.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 16),
+                itemBuilder: (context, index) {
+                  final client = filteredClients[index];
+                  return RepaintBoundary(
+                    child: ClientCard(client: client, index: index),
+                  );
+                },
+              ),
+            ),
+
+            // Bottom spacer
+            const SliverToBoxAdapter(
+              child: SizedBox(
+                height: AppConstants.bottomNavHeight + AppConstants.xxl,
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

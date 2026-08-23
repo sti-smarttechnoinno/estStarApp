@@ -34,55 +34,86 @@ class ProductsCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: AppColors.warning.withAlpha(20),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.inventory_2_rounded,
-                        color: AppColors.warning, size: 20),
-                  ),
-                  const SizedBox(width: AppConstants.md),
-                  Text(
-                    'Produits les plus achetés',
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withAlpha(20),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.inventory_2_rounded,
+                    color: AppColors.warning, size: 20),
               ),
-              TextButton(
-                onPressed: () {},
+              const SizedBox(width: AppConstants.md),
+              Expanded(
                 child: Text(
-                  'Voir tout',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.primary,
+                  'Produits les plus achetés',
+                  style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: InkWell(
+              onTap: () {},
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Voir tout',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 10,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: AppConstants.md),
-          ...List.generate(details.frequentProducts.length * 2 - 1, (index) {
-            if (index.isOdd) {
-              return const Divider(
-                  height: 1, color: AppColors.border, indent: 56);
-            }
-            final i = index ~/ 2;
-            final product = details.frequentProducts[i];
-            return _ProductRow(
-              product: product,
-              index: i,
-            );
-          }),
+          if (details.frequentProducts.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  'Aucun produit acheté pour le moment.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textTertiary,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            )
+          else
+            ...List.generate(details.frequentProducts.length * 2 - 1, (index) {
+              if (index.isOdd) {
+                return const Divider(
+                    height: 1, color: AppColors.border, indent: 56);
+              }
+              final i = index ~/ 2;
+              final product = details.frequentProducts[i];
+              return _ProductRow(
+                product: product,
+                index: i,
+              );
+            }),
         ],
       ),
     );

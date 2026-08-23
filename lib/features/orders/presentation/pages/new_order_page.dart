@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/controller/auth_provider.dart';
 import '../providers/order_provider.dart';
 import '../widgets/order_stepper.dart';
 import '../widgets/client_card.dart';
@@ -15,6 +16,10 @@ import '../widgets/sticky_bottom_bar.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/loading_overlay.dart';
 import '../widgets/ordered_products_card.dart';
+import '../../domain/entities/order.dart';
+import '../../domain/entities/client.dart';
+import '../providers/order_details_provider.dart';
+import '../providers/orders_history_provider.dart';
 
 class NewOrderPage extends ConsumerStatefulWidget {
   const NewOrderPage({super.key});
@@ -55,47 +60,170 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
       );
     }
 
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 3));
+    try {
+      final backendOrderData = await submitOrderToBackend(ref);
 
-    if (mounted) {
-      Navigator.pop(context); // dismiss loading
+      if (mounted) {
+        Navigator.pop(context); // dismiss loading
+        ref.read(orderSubmittingProvider.notifier).state = false;
 
-      ref.read(orderSubmittingProvider.notifier).state = false;
+        final client = ref.read(selectedClientProvider);
+        final items = ref.read(orderItemsProvider);
 
-      // Gather order data
-      final client = ref.read(selectedClientProvider);
-      final items = ref.read(orderItemsProvider);
-      final summary = ref.read(orderSummaryProvider);
-      final orderNumber = _generateOrderNumber();
+        final orderNumber = backendOrderData['order_code'] as String? ?? _generateOrderNumber();
+        final orderId = backendOrderData['id'] as String? ?? DateTime.now().millisecondsSinceEpoch.toString();
 
-      // Build ordered products for success page
-      final orderedProducts = items
-          .map((item) => OrderedProduct(
-                name: item.product.name,
-                reference: item.product.code,
-                quantity: item.quantity,
-                price: item.subtotal,
-              ))
-          .toList();
+        final orderedProducts = items
+            .map((item) => OrderedProduct(
+                  name: item.product.name,
+                  reference: item.product.code,
+                  quantity: item.quantity,
+                  price: item.subtotal,
+                ))
+            .toList();
 
-      // Navigate to success page
-      context.pushReplacement('/orders/success', extra: {
-        'orderNumber': orderNumber,
-        'orderId': DateTime.now().millisecondsSinceEpoch.toString(),
-        'clientName': client?.name ?? '',
-        'delegate': 'Ahmed Benali',
-        'region': client?.region ?? 'Région Est',
-        'totalAmount': summary.totalAmount,
-        'createdAt': DateTime.now(),
-        'products': orderedProducts,
-      });
+        final authUser = ref.read(authProvider).user;
+        final delegateName = authUser?['name'] as String? ?? 'Délégué';
+        final delegateRegion = authUser?['region'] as String? ?? '';
+        final delegateWilaya = authUser?['wilaya'] as String? ?? '';
 
-      // Reset state
-      ref.read(orderItemsProvider.notifier).clear();
-      ref.read(selectedClientProvider.notifier).state = null;
-      ref.read(orderNotesProvider.notifier).state = '';
+        final orderClient = client ??
+            Client(
+              id: backendOrderData['client_id']?.toString() ?? 'CLI-001',
+              code: 'CLI',
+              name: 'Client',
+              region: delegateRegion,
+              wilaya: delegateWilaya,
+              address: '',
+              phone: '',
+            );
+
+        final newOrder = Order(
+          id: orderId,
+          orderNumber: orderNumber,
+          client: orderClient,
+          items: items,
+          status: OrderStatus.pending,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+          notes: ref.read(orderNotesProvider),
+        );
+
+        ref.read(lastCreatedOrderProvider.notifier).state = newOrder;
+        ref.read(ordersProvider.notifier).addOrder(newOrder);
+
+        context.pushReplacement('/orders/success', extra: {
+          'orderNumber': orderNumber,
+          'orderId': orderId,
+          'clientName': orderClient.name,
+          'delegate': delegateName,
+          'region': orderClient.region.isNotEmpty ? orderClient.region : delegateRegion,
+          'totalAmount': newOrder.totalAmount,
+          'createdAt': DateTime.now(),
+          'products': orderedProducts,
+        });
+
+        // Reset state
+        ref.read(orderItemsProvider.notifier).clear();
+        ref.read(selectedClientProvider.notifier).state = null;
+        ref.read(orderNotesProvider.notifier).state = '';
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.pop(context); // dismiss loading
+        ref.read(orderSubmittingProvider.notifier).state = false;
+        _showErrorFeedbackDialog(e.toString().replaceAll('Exception: ', ''));
+      }
     }
+  }
+
+  void _showErrorFeedbackDialog(String errorMessage) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.danger.withAlpha(20),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.error_outline_rounded,
+                color: AppColors.danger,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'Échec de la commande',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Impossible d\'enregistrer la commande dans la base de données. Détails du problème :',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.dangerLight,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.danger.withAlpha(40)),
+              ),
+              child: Text(
+                errorMessage,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.danger,
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Fermer'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _submitOrder();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text('Réessayer'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -193,7 +321,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                 SliverToBoxAdapter(
                   child: OrderInfoCard(
                     orderNumber: _generateOrderNumber(),
-                    delegate: 'Ahmed Benali',
+                    delegate: ref.watch(authProvider).user?['name'] as String? ?? 'Délégué',
                     region: selectedClient?.region ?? '—',
                     wilaya: selectedClient?.wilaya ?? '—',
                   ),
@@ -247,7 +375,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                             ),
                             const Spacer(),
                             TextButton.icon(
-                              onPressed: () {},
+                              onPressed: () => ProductSearchField.showProductSelectModal(context),
                               icon: const Icon(Icons.add_rounded, size: 18),
                               label: const Text('Ajouter'),
                               style: TextButton.styleFrom(
@@ -286,7 +414,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: OutlinedButton.icon(
-                        onPressed: () {},
+                        onPressed: () => ProductSearchField.showProductSelectModal(context),
                         icon: const Icon(Icons.add_rounded, size: 18),
                         label: const Text('Ajouter un autre produit'),
                         style: OutlinedButton.styleFrom(

@@ -23,6 +23,7 @@ class Client {
   final DateTime customerSince;
   final bool isFavorite;
   final String? logoUrl;
+  final String? delegateId;
 
   const Client({
     required this.id,
@@ -45,6 +46,7 @@ class Client {
     required this.customerSince,
     this.isFavorite = false,
     this.logoUrl,
+    this.delegateId,
   });
 
   double get availableCredit => creditLimit - outstandingBalance;
@@ -82,5 +84,44 @@ class Client {
       return '${words[0][0]}${words[1][0]}'.toUpperCase();
     }
     return name.substring(0, name.length.clamp(0, 2)).toUpperCase();
+  }
+
+  factory Client.fromJson(Map<String, dynamic> json) {
+    final statusStr = (json['status'] as String? ?? 'active').toLowerCase();
+    final ClientStatus status = statusStr == 'suspended' || statusStr == 'blocked'
+        ? ClientStatus.suspended
+        : statusStr == 'inactive'
+            ? ClientStatus.inactive
+            : ClientStatus.active;
+
+    final bTypeStr = (json['client_type'] ?? json['clientType'] ?? 'retail').toString().toLowerCase();
+    final BusinessType bType = (bTypeStr == 'wholesaler' || bTypeStr == 'wholesale')
+        ? BusinessType.wholesaler
+        : bTypeStr == 'distributor' || bTypeStr == 'corporate' || bTypeStr == 'government'
+            ? BusinessType.distributor
+            : BusinessType.retail;
+
+    final lastOrderRaw = json['last_order_at'] ?? json['lastOrderDate'] ?? json['last_order_date'];
+    final createdRaw = json['created_at'] ?? json['createdAt'];
+
+    return Client(
+      id: json['id']?.toString() ?? '',
+      code: json['clientCode']?.toString() ?? json['client_code']?.toString() ?? json['code']?.toString() ?? 'CL-000',
+      name: json['name']?.toString() ?? 'Client',
+      region: json['region']?.toString() ?? '',
+      wilaya: json['wilaya']?.toString() ?? '',
+      address: json['address']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? '',
+      whatsapp: json['whatsapp']?.toString(),
+      status: status,
+      businessType: bType,
+      creditLimit: (json['creditLimit'] as num?)?.toDouble() ?? (json['credit_limit'] as num?)?.toDouble() ?? 0.0,
+      outstandingBalance: (json['outstandingBalance'] as num?)?.toDouble() ?? (json['outstanding_balance'] as num?)?.toDouble() ?? 0.0,
+      totalOrders: (json['totalOrders'] as num?)?.toInt() ?? (json['total_orders'] as num?)?.toInt() ?? 0,
+      totalRevenue: (json['totalSpent'] as num?)?.toDouble() ?? (json['total_spent'] as num?)?.toDouble() ?? (json['totalRevenue'] as num?)?.toDouble() ?? (json['total_revenue'] as num?)?.toDouble() ?? 0.0,
+      lastOrderDate: lastOrderRaw != null ? DateTime.tryParse(lastOrderRaw.toString()) : null,
+      customerSince: createdRaw != null ? DateTime.tryParse(createdRaw.toString()) ?? DateTime.now() : DateTime.now(),
+      delegateId: json['delegateId']?.toString() ?? json['delegate_id']?.toString(),
+    );
   }
 }

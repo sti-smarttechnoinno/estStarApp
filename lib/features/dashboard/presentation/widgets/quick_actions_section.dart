@@ -37,7 +37,7 @@ class QuickActionsSection extends StatelessWidget {
         subtitle: 'Articles & stocks',
         icon: Icons.inventory_2_rounded,
         color: AppColors.purple,
-        onTap: () => context.push('/orders/new'),
+        onTap: () => context.push('/products'),
       ),
     ];
 
